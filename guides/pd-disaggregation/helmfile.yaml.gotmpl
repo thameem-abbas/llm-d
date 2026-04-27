@@ -25,6 +25,8 @@ environments:
     <<: *I
   ocp: &OCP
     <<: *I
+  dra-enabled-env: &DRA
+    <<: *I
   aks: &AKS
     <<: *I
   default:
@@ -77,7 +79,7 @@ releases:
               enabled: true
     {{- end }}
     # Apply destination rule for anything istio
-    {{- if or (eq .Environment.Name "istio") (eq .Environment.Name "default") (eq .Environment.Name "aks") (eq .Environment.Name "amd") (eq .Environment.Name "xpu") (eq .Environment.Name "hpu") (eq .Environment.Name "ocp") }}
+    {{- if or (eq .Environment.Name "istio") (eq .Environment.Name "default") (eq .Environment.Name "aks") (eq .Environment.Name "amd") (eq .Environment.Name "xpu") (eq .Environment.Name "hpu") (eq .Environment.Name "ocp") (eq .Environment.Name "dra-enabled-env") }}
       - provider:
           name: {{ .Environment.Values.provider.name }}
           istio:
@@ -112,6 +114,8 @@ releases:
       - ms-pd/values_hpu.yaml
     {{- else if eq .Environment.Name "ocp" }}
       - ms-pd/values_ocp_rdma.yaml
+    {{- else if eq .Environment.Name "dra-enabled-env" }}
+      - ms-pd/values_dra.yaml
     {{- else if eq .Environment.Name "gke_tpu" }}
       - ms-pd/values_tpu.yaml
     {{- else if eq .Environment.Name "gke_pd_rdma" }}
@@ -154,6 +158,24 @@ releases:
         value: false
       - name: "prefill.monitoring.podmonitor.enabled"
         value: false
+    {{- end }}
+    {{- if eq .Environment.Name "dra-enabled-env" }}
+      - name: 'decode.containers[0].resources.limits.nvidia\.com/gpu'
+        value: "null"
+      - name: 'decode.containers[0].resources.requests.nvidia\.com/gpu'
+        value: "null"
+      - name: 'prefill.containers[0].resources.limits.nvidia\.com/gpu'
+        value: "null"
+      - name: 'prefill.containers[0].resources.requests.nvidia\.com/gpu'
+        value: "null"
+      - name: 'decode.containers[0].resources.limits.rdma/ib'
+        value: "null"
+      - name: 'decode.containers[0].resources.requests.rdma/ib'
+        value: "null"
+      - name: 'prefill.containers[0].resources.limits.rdma/ib'
+        value: "null"
+      - name: 'prefill.containers[0].resources.requests.rdma/ib'
+        value: "null"
     {{- end }}
     labels:
       kind: inference-stack
