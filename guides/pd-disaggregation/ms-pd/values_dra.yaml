@@ -1,16 +1,16 @@
 multinode: false
 
 modelArtifacts:
-  uri: "hf://Qwen/Qwen3-32B-FP8"
-  size: 50Gi
+  uri: "hf://Qwen/Qwen3-32B"
+  size: 80Gi
   authSecretName: "llm-d-hf-token"
-  name: "Qwen/Qwen3-32B-FP8"
+  name: "Qwen/Qwen3-32B"
   labels:
     llm-d.ai/inference-serving: "true"
     llm-d.ai/guide: "pd-disaggregation"
     llm-d.ai/hardware-variant: "gpu"
     llm-d.ai/accelerator-vendor: "nvidia"
-    llm-d.ai/model: "Qwen3-32B-FP8"
+    llm-d.ai/model: "Qwen3-32B"
 
 serviceAccountOverride: deepseek-r1
 
@@ -25,7 +25,7 @@ decode:
   parallelism:
     tensor: 4
   create: true
-  replicas: 4
+  replicas: 1
   strategy:
     type: Recreate
   extraConfig:
@@ -142,7 +142,7 @@ prefill:
   parallelism:
     tensor: 1
   create: true
-  replicas: 16
+  replicas: 4
   strategy:
     type: Recreate
   extraConfig:
